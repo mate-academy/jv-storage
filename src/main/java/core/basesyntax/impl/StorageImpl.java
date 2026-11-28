@@ -1,24 +1,34 @@
+
 package core.basesyntax.impl;
 
 import core.basesyntax.Storage;
-import java.util.Objects;
 
 public class StorageImpl<K, V> implements Storage<K, V> {
-    private Object[] keys = new Object[10];
-    private Object[] values = new Object[10];
-    private int size = 0;
+    private static final int MAX_SIZE = 10;
+
+    private Object[] keys;
+    private Object[] values;
+    private int size;
+
+    public StorageImpl() {
+        keys = new Object[MAX_SIZE];
+        values = new Object[MAX_SIZE];
+        size = 0;
+    }
 
     @Override
     public void put(K key, V value) {
-        for (int i = 0; i < size; i++) {
-            if (Objects.equals(keys[i], key)) {
-                values[i] = value;
-                return;
-            }
+        int index = findKeyIndex(key);
+
+        if (index != -1) {
+            values[index] = value;
+            return;
         }
-        if (size == keys.length) {
+
+        if (size == MAX_SIZE) {
             throw new RuntimeException("Storage is full");
         }
+
         keys[size] = key;
         values[size] = value;
         size++;
@@ -26,16 +36,28 @@ public class StorageImpl<K, V> implements Storage<K, V> {
 
     @Override
     public V get(K key) {
-        for (int i = 0; i < size; i++) {
-            if (Objects.equals(keys[i], key)) {
-                return (V) values[i];
-            }
+        int index = findKeyIndex(key);
+
+        if (index != -1) {
+            return (V) values[index];
         }
+
         return null;
     }
 
     @Override
     public int size() {
         return size;
+    }
+
+    private int findKeyIndex(K key) {
+        for (int index = 0; index < size; index++) {
+            if (keys[index] == key
+                    || (keys[index] != null && keys[index].equals(key))) {
+                return index;
+            }
+        }
+
+        return -1;
     }
 }
