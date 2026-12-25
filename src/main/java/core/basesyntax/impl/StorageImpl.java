@@ -1,23 +1,29 @@
 package core.basesyntax.impl;
 
 import core.basesyntax.Storage;
-import java.util.Objects;
 
 public class StorageImpl<K, V> implements Storage<K, V> {
+    private static final int CAPACITY = 10;
 
-    private final K[] keys = (K[]) new Object[10];
-    private final V[] values = (V[]) new Object[10];
+    private final K[] keys;
+    private final V[] values;
+    private int size;
 
-    private int size = 0;
+    public StorageImpl() {
+        keys = (K[]) new Object[CAPACITY];
+        values = (V[]) new Object[CAPACITY];
+        size = 0;
+    }
 
     @Override
     public void put(K key, V value) {
-        for (int i = 0; i < size; i++) {
-            if (Objects.equals(keys[i], key)) {
-                values[i] = value;
-                return;
-            }
+        int index = findIndex(key);
+
+        if (index != -1) {
+            values[index] = value;
+            return;
         }
+
         keys[size] = key;
         values[size] = value;
         size++;
@@ -25,10 +31,10 @@ public class StorageImpl<K, V> implements Storage<K, V> {
 
     @Override
     public V get(K key) {
-        for (int i = 0; i < size; i++) {
-            if (Objects.equals(keys[i], key)) {
-                return values[i];
-            }
+        int index = findIndex(key);
+
+        if (index != -1) {
+            return values[index];
         }
 
         return null;
@@ -37,5 +43,15 @@ public class StorageImpl<K, V> implements Storage<K, V> {
     @Override
     public int size() {
         return size;
+    }
+
+    private int findIndex(K key) {
+        for (int index = 0; index < size; index++) {
+            if (key == null ? keys[index] == null : key.equals(keys[index])) {
+                return index;
+            }
+        }
+
+        return -1;
     }
 }
